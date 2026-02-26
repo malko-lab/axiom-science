@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axiom — Scientific Writing Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/tomorrow-night.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap');
+
+        /* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+        :root {
+            --void: #060a10;
+            --deep: #0a1018;
+            --panel: #0f1824;
+            --surface: #141f2e;
+            --lift: #1a2840;
+            --border: #1e3050;
+            --glow: #254060;
+            --teal: #00d4a0;
+            --teal-lo: rgba(0, 212, 160, 0.10);
+            --teal-md: rgba(0, 212, 160, 0.20);
+            --teal-hi: rgba(0, 212, 160, 0.35);
+            --gold: #e8b84b;
+            --gold-lo: rgba(232, 184, 75, 0.12);
+            --rose: #f06070;
+            --sky: #5ba4e8;
+            --text: #c8d8e8;
+            --mid: #607888;
+            --dim: #2a4058;
+            --mono: 'DM Mono', 'Courier New', monospace;
+            --serif: 'Fraunces', Georgia, serif;
+            --sans: 'DM Sans', system-ui, sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--void);
+            color: var(--text);
+            font-family: var(--sans);
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--glow);
+        }
+
+        /* ══════════════════════════════════════
+   PAGE SYSTEM
+══════════════════════════════════════ */
+        .page {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            animation: pageIn 0.3s ease;
+        }
+
+        .page.show {
+            display: flex;
+        }
+
+        @keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ══════════════════════════════════════
+   SHARED NAV
+══════════════════════════════════════ */
+        .topbar {
+            height: 54px;
+            background: rgba(6, 10, 16, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 8px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 200;
+        }
+
+        .logo {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--teal);
+            letter-spacing: -0.3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .logo-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--teal);
+            box-shadow: 0 0 8px var(--teal);
+            animation: pulse 2.5s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .logo-sub {
+            font-weight: 300;
+            font-style: italic;
+            color: var(--mid);
+            font-size: 18px;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .tbtn {
+            background: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--mid);
+            transition: all 0.15s;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tbtn:hover {
+            color: var(--text);
+            border-color: var(--border);
+            background: var(--surface);
+        }
+
+        .tbtn.active {
+            color: var(--teal);
+            border-color: var(--teal);
+            background: var(--teal-lo);
+        }
+
+        .tbtn.cta {
+            background: var(--teal);
+            color: var(--void);
+            border-color: var(--teal);
+            font-weight: 500;
+        }
+
+        .tbtn.cta:hover {
+            background: #00ffbf;
+            box-shadow: 0 0 14px var(--teal-hi);
+        }
+
+        .tbtn.danger {
+            color: var(--rose);
+        }
+
+        .tbtn.danger:hover {
+            border-color: var(--rose);
+            background: rgba(240, 96, 112, 0.1);
+        }
+
+        .tbtn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        .vsep {
+            width: 1px;
+            height: 20px;
+            background: var(--border);
+            margin: 0 4px;
+        }
+
+        /* ══════════════════════════════════════
+   FEED / HOME PAGE
+══════════════════════════════════════ */
+        #feedPage {
+            background: var(--void);
+            overflow-y: auto;
+        }
+
+        .feed-hero {
+            background: linear-gradient(160deg, var(--panel) 0%, var(--void) 60%);
+            border-bottom: 1px solid var(--border);
+            padding: 64px 40px 56px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feed-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0, 212, 160, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .feed-hero-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--teal-lo);
+            border: 1px solid rgba(0, 212, 160, 0.3);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--teal);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-family: var(--serif);
+            font-size: clamp(2em, 4vw, 3.2em);
+            font-weight: 700;
+            line-height: 1.1;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--teal);
+            font-weight: 300;
+        }
+
+        .hero-sub {
+            font-size: 15px;
+            color: var(--mid);
+            max-width: 500px;
+            line-height: 1.65;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: right;
+        }
+
+        .stat-item {
+            font-family: var(--mono);
+        }
+
+        .stat-num {
+            font-size: 28px;
+            color: var(--teal);
+            display: block;
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Feed main */
+        .feed-body {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .feed-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .feed-title-bar {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--dim);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-right: auto;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--teal), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .article-card:hover {
+            border-color: var(--glow);
+            background: var(--surface);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .article-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-category {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--teal);
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-category::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+
+        .card-title {
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .card-abstract {
+            font-size: 13px;
+            color: var(--mid);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        .card-author {
+            color: var(--mid);
+        }
+
+        .card-dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--dim);
+        }
+
+        .card-badge {
+            margin-left: auto;
+            background: var(--teal-lo);
+            border: 1px solid rgba(0, 212, 160, 0.25);
+            color: var(--teal);
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-read-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--teal);
+            font-family: var(--mono);
+            font-size: 11px;
+            transition: gap 0.15s;
+        }
+
+        .article-card:hover .card-read-btn {
+            gap: 9px;
+        }
+
+        .empty-feed {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-family: var(--serif);
+            font-size: 22px;
+            color: var(--mid);
+            margin-bottom: 8px;
+        }
+
+        .empty-sub {
+            font-size: 13px;
+            color: var(--dim);
+        }
+
+        /* ══════════════════════════════════════
+   EDITOR PAGE
+══════════════════════════════════════ */
+        #editorPage {
+            overflow: hidden;
+        }
+
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 220px 1fr 1fr;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Left sidebar */
+        .sidebar {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-section {
+            padding: 14px 14px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-section-title {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 10px;
+        }
+
+        /* Metadata inputs */
+        .meta-field {
+            margin-bottom: 10px;
+        }
+
+        .meta-label {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .meta-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 6px 8px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .meta-input:focus {
+            border-color: var(--teal);
+        }
+
+        .meta-input::placeholder {
+            color: var(--dim);
+        }
+
+        textarea.meta-input {
+            resize: none;
+            line-height: 1.5;
+        }
+
+        /* Section navigator */
+        .section-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .section-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--mid);
+            transition: all 0.12s;
+        }
+
+        .section-item:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .section-item.active {
+            background: var(--teal-lo);
+            color: var(--teal);
+        }
+
+        .section-item svg {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+        }
+
+        .section-h1 {
+            font-weight: 500;
+        }
+
+        .section-h2 {
+            padding-left: 18px;
+            font-size: 10.5px;
+        }
+
+        .section-h3 {
+            padding-left: 30px;
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        /* Citations */
+        .cite-list {
+            padding: 6px;
+            overflow-y: auto;
+            max-height: 180px;
+        }
+
+        .cite-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-radius: 5px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--mid);
+            cursor: pointer;
+            transition: all 0.12s;
+            gap: 6px;
+        }
+
+        .cite-item:hover {
+            background: var(--surface);
+            color: var(--teal);
+        }
+
+        .cite-key {
+            color: var(--gold);
+        }
+
+        .cite-insert {
+            opacity: 0;
+            font-size: 9px;
+        }
+
+        .cite-item:hover .cite-insert {
+            opacity: 1;
+        }
+
+        .add-cite-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            background: none;
+            border: 1px dashed var(--border);
+            border-radius: 5px;
+            color: var(--dim);
+            cursor: pointer;
+            padding: 6px 8px;
+            font-family: var(--mono);
+            font-size: 10px;
+            margin: 4px 6px;
+            transition: all 0.15s;
+            width: calc(100% - 12px);
+        }
+
+        .add-cite-btn:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .stat-cell {
+            font-family: var(--mono);
+            font-size: 9.5px;
+        }
+
+        .stat-cell .n {
+            color: var(--teal);
+            font-size: 14px;
+            display: block;
+        }
+
+        .stat-cell .l {
+            color: var(--dim);
+            font-size: 9px;
+        }
+
+        /* Middle: editor pane */
+        .editor-pane {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            min-width: 0;
+            background: var(--deep);
+        }
+
+        .pane-header {
+            height: 36px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .pane-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .dot-teal {
+            background: var(--teal);
+            box-shadow: 0 0 6px var(--teal);
+        }
+
+        .dot-gold {
+            background: var(--gold);
+            box-shadow: 0 0 6px var(--gold);
+        }
+
+        .pane-title {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Toolbar */
+        .editor-toolbar {
+            height: 38px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 2px;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .tbar-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 4px;
+            color: var(--mid);
+            font-family: var(--mono);
+            font-size: 11.5px;
+            transition: all 0.12s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tbar-btn:hover {
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .tbar-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .tbar-sep {
+            width: 1px;
+            height: 16px;
+            background: var(--border);
+            margin: 0 3px;
+            flex-shrink: 0;
+        }
+
+        #codeEditor {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            background: var(--deep);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 13.5px;
+            line-height: 1.85;
+            padding: 24px 28px;
+            caret-color: var(--teal);
+            overflow-y: auto;
+            tab-size: 2;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        #codeEditor::selection {
+            background: rgba(0, 212, 160, 0.2);
+        }
+
+        #codeEditor::placeholder {
+            color: var(--dim);
+            font-style: italic;
+        }
+
+        /* Right: Preview pane */
+        .preview-pane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--void);
+        }
+
+        #previewOutput {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+            padding: 0;
+        }
+
+        /* Article paper render */
+        .paper-wrap {
+            max-width: 720px;
+            margin: 32px auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .paper-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 32px 40px 28px;
+            position: relative;
+        }
+
+        .paper-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--teal), var(--sky), transparent);
+        }
+
+        .paper-category {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--teal);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .paper-title {
+            font-family: var(--serif);
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .paper-authors {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--sky);
+            margin-bottom: 6px;
+        }
+
+        .paper-date {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        .paper-abstract {
+            background: var(--lift);
+            border-left: 3px solid var(--teal);
+            margin: 24px 40px;
+            padding: 16px 20px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .paper-abstract-title {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--teal);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .paper-abstract p {
+            font-size: 13px;
+            color: var(--mid);
+            line-height: 1.7;
+            font-style: italic;
+            font-family: var(--serif);
+        }
+
+        .paper-body {
+            padding: 0 40px 40px;
+        }
+
+        /* Article typography */
+        .paper-body h1 {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin: 32px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            counter-increment: section;
+        }
+
+        .paper-body h1::before {
+            content: counter(section) '.  ';
+            color: var(--teal);
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .paper-body h2 {
+            font-family: var(--serif);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 24px 0 8px;
+            font-style: italic;
+        }
+
+        .paper-body h3 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--mid);
+            margin: 18px 0 6px;
+        }
+
+        .paper-body {
+            counter-reset: section;
+        }
+
+        .paper-body p {
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--text);
+            margin-bottom: 12px;
+            font-family: var(--serif);
+        }
+
+        .paper-body strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .paper-body em {
+            color: var(--mid);
+            font-style: italic;
+        }
+
+        .paper-body a {
+            color: var(--teal);
+            text-underline-offset: 3px;
+        }
+
+        .paper-body ul,
+        .paper-body ol {
+            padding-left: 22px;
+            margin-bottom: 12px;
+            font-family: var(--serif);
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.8;
+        }
+
+        .paper-body li {
+            margin: 3px 0;
+        }
+
+        .paper-body blockquote {
+            border-left: 2px solid var(--gold);
+            padding: 8px 16px;
+            margin: 16px 0;
+            background: var(--gold-lo);
+            border-radius: 0 6px 6px 0;
+        }
+
+        .paper-body blockquote p {
+            color: var(--mid);
+            font-style: italic;
+            margin: 0;
+        }
+
+        .paper-body code {
+            font-family: var(--mono);
+            font-size: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: var(--teal);
+        }
+
+        .paper-body pre {
+            background: var(--void);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--teal);
+            border-radius: 0 8px 8px 0;
+            padding: 18px 20px;
+            margin: 14px 0;
+            overflow-x: auto;
+        }
+
+        .paper-body pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .paper-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 13px;
+        }
+
+        .paper-body th {
+            background: var(--surface);
+            border-bottom: 2px solid var(--teal);
+            padding: 8px 12px;
+            text-align: left;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--teal);
+        }
+
+        .paper-body td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--mid);
+            font-family: var(--serif);
+        }
+
+        .paper-body tr:hover td {
+            background: var(--surface);
+        }
+
+        .paper-body hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0;
+        }
+
+        .math-display {
+            overflow-x: auto;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .math-display .katex {
+            color: var(--text);
+        }
+
+        .math-inline .katex {
+            color: var(--text);
+        }
+
+        /* References section */
+        .paper-refs {
+            margin: 32px 40px 0;
+            padding: 24px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .paper-refs-title {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--teal);
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .ref-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-family: var(--serif);
+            font-size: 12px;
+            color: var(--mid);
+            line-height: 1.55;
+        }
+
+        .ref-num {
+            color: var(--teal);
+            font-family: var(--mono);
+            font-size: 10px;
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+
+        /* Keywords */
+        .paper-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 40px 24px;
+        }
+
+        .keyword-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 3px 10px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--mid);
+        }
+
+        /* ══════════════════════════════════════
+   ARTICLE READ PAGE
+══════════════════════════════════════ */
+        #readPage {
+            overflow-y: auto;
+            background: var(--void);
+        }
+
+        #readContent {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 32px 24px 80px;
+        }
+
+        /* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.15s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--glow);
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90vw;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 212, 160, 0.08);
+            animation: modalIn 0.2s ease;
+            overflow: hidden;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(-12px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .modal-header {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-family: var(--serif);
+            font-size: 17px;
+            color: #fff;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--mid);
+            font-size: 18px;
+            line-height: 1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: color 0.12s;
+        }
+
+        .modal-close:hover {
+            color: var(--text);
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .form-row {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 12px;
+            padding: 8px 10px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus {
+            border-color: var(--teal);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+        #toastArea {
+            position: fixed;
+            bottom: 28px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--glow);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            animation: toastIn 0.2s ease, toastOut 0.3s ease 2.7s forwards;
+        }
+
+        .toast.ok {
+            border-color: rgba(0, 212, 160, 0.4);
+        }
+
+        .toast.ok::before {
+            content: '✓';
+            color: var(--teal);
+        }
+
+        .toast.info::before {
+            content: '◆';
+            color: var(--sky);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes toastOut {
+            to {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        /* ══════════════════════════════════════
+   PUBLISH CONFIRM
+══════════════════════════════════════ */
+        .publish-preview-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .pub-field {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--mid);
+            margin-bottom: 4px;
+        }
+
+        .pub-field span {
+            color: var(--text);
+        }
+
+        /* ══════════════════════════════════════
+   CITATION MODAL
+══════════════════════════════════════ */
+        .modal.wide {
+            width: 580px;
+        }
+
+        /* ══════════════════════════════════════
+   KEYBOARD SHORTCUT HINT
+══════════════════════════════════════ */
+        .kbd {
+            display: inline-block;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 1px 5px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        /* Resize handle */
+        .resize-handle {
+            width: 4px;
+            cursor: col-resize;
+            background: var(--border);
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .resize-handle:hover {
+            background: var(--teal);
+        }
+
+        /* Equation counter label */
+        .eq-label {
+            float: right;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--mid);
+            margin-top: -20px;
+        }
+
+        /* Selection highlight */
+        ::selection {
+            background: rgba(0, 212, 160, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════
+     FEED PAGE
+══════════════════════════════════ -->
+    <div class="page show" id="feedPage">
+        <!-- Nav -->
+        <nav class="topbar">
+            <div class="logo" onclick="showPage('feedPage')">
+                <div class="logo-dot"></div>
+                Axiom <span>/ science</span>
+            </div>
+            <span class="spacer"></span>
+            <div class="nav-actions" style="display:flex;gap:6px;align-items:center;">
+                <button class="tbtn" onclick="openNewArticle()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New Article
+                </button>
+                <button class="tbtn cta" onclick="openNewArticle()">Open Editor →</button>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="feed-hero">
+            <div class="feed-hero-grid">
+                <div>
+                    <div class="hero-badge">⬡ Live Platform</div>
+                    <h1 class="hero-title">Write, render & publish<br><em>scientific work.</em></h1>
+                    <p class="hero-sub">A modern scientific writing platform with live LaTeX + Markdown rendering,
+                        citation management, and one-click publishing to the community feed.</p>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-num" id="heroArticleCount">0</span>
+                        <span class="stat-lbl">articles published</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num" id="heroAuthorCount">0</span>
+                        <span class="stat-lbl">authors</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Articles -->
+        <div class="feed-body">
+            <div class="feed-toolbar">
+                <span class="feed-title-bar">Recent Publications</span>
+                <button class="tbtn" onclick="openNewArticle()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    Write
+                </button>
+            </div>
+            <div class="articles-grid" id="articlesGrid">
+                <!-- filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+     EDITOR PAGE
+══════════════════════════════════ -->
+    <div class="page" id="editorPage">
+        <!-- Nav -->
+        <nav class="topbar">
+            <div class="logo" onclick="showPage('feedPage')">
+                <div class="logo-dot"></div>
+                Axiom
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--dim);margin:0 8px;">/ editor</span>
+            <span id="docTitleBar"
+                style="font-family:var(--mono);font-size:12px;color:var(--mid);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Untitled</span>
+            <span class="spacer"></span>
+            <button class="tbtn" onclick="saveLocally()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                </svg>
+                Save
+            </button>
+            <button class="tbtn" onclick="exportMarkdown()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Export
+            </button>
+            <div class="vsep"></div>
+            <button class="tbtn cta" onclick="openPublishModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+                Publish
+            </button>
+        </nav>
+
+        <!-- Layout: Sidebar + Editor + Preview -->
+        <div class="editor-layout" style="flex:1;min-height:0;" id="editorLayout">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="sidebar">
+                <!-- Metadata -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Article Metadata</div>
+                    <div class="meta-field">
+                        <div class="meta-label">Title</div>
+                        <input class="meta-input" id="metaTitle" placeholder="Article title…" oninput="syncMeta()">
+                    </div>
+                    <div class="meta-field">
+                        <div class="meta-label">Authors</div>
+                        <input class="meta-input" id="metaAuthors" placeholder="Author 1, Author 2…"
+                            oninput="syncMeta()">
+                    </div>
+                    <div class="meta-field">
+                        <div class="meta-label">Category</div>
+                        <input class="meta-input" id="metaCategory" placeholder="e.g. Machine Learning"
+                            oninput="syncMeta()">
+                    </div>
+                    <div class="meta-field">
+                        <div class="meta-label">Keywords</div>
+                        <input class="meta-input" id="metaKeywords" placeholder="key1, key2, key3…"
+                            oninput="syncMeta()">
+                    </div>
+                    <div class="meta-field">
+                        <div class="meta-label">Abstract</div>
+                        <textarea class="meta-input" id="metaAbstract" rows="4" placeholder="Short abstract…"
+                            oninput="syncMeta()"></textarea>
+                    </div>
+                </div>
+
+                <!-- Section navigator -->
+                <div class="sidebar-section" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+                    <div class="sidebar-section-title">Sections</div>
+                    <div class="section-list" id="sectionList"></div>
+                </div>
+
+                <!-- Citations -->
+                <div class="sidebar-section" style="padding-bottom:6px;">
+                    <div class="sidebar-section-title">Citations</div>
+                    <div class="cite-list" id="citeList"></div>
+                    <button class="add-cite-btn" onclick="openCiteModal()">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Add Reference
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-bar">
+                    <div class="stat-cell"><span class="n" id="statW">0</span><span class="l">words</span></div>
+                    <div class="stat-cell"><span class="n" id="statC">0</span><span class="l">chars</span></div>
+                    <div class="stat-cell"><span class="n" id="statE">0</span><span class="l">equations</span></div>
+                    <div class="stat-cell"><span class="n" id="statS">0</span><span class="l">sections</span></div>
+                </div>
+            </div>
+
+            <!-- EDITOR PANE -->
+            <div class="editor-pane" id="editorPane">
+                <div class="pane-header">
+                    <div class="pane-dot dot-teal"></div>
+                    <span class="pane-title">Source · Markdown + LaTeX</span>
+                </div>
+                <!-- Formatting toolbar -->
+                <div class="editor-toolbar">
+                    <button class="tbar-btn" onclick="wrap('**','**')" title="Bold">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M6 4h8a4 4 0 010 8H6z" />
+                            <path d="M6 12h9a4 4 0 010 8H6z" />
+                        </svg>
+                    </button>
+                    <button class="tbar-btn" onclick="wrap('*','*')" title="Italic">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="4" x2="10" y2="4" />
+                            <line x1="14" y1="20" x2="5" y2="20" />
+                            <line x1="15" y1="4" x2="9" y2="20" />
+                        </svg>
+                    </button>
+                    <button class="tbar-btn" onclick="wrap('`','`')" title="Code">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="16 18 22 12 16 6" />
+                            <polyline points="8 6 2 12 8 18" />
+                        </svg>
+                    </button>
+                    <div class="tbar-sep"></div>
+                    <button class="tbar-btn" onclick="insertLine('# ')">H1</button>
+                    <button class="tbar-btn" onclick="insertLine('## ')">H2</button>
+                    <button class="tbar-btn" onclick="insertLine('### ')">H3</button>
+                    <div class="tbar-sep"></div>
+                    <button class="tbar-btn" onclick="insertInline('$', '$')" title="Inline math">∑</button>
+                    <button class="tbar-btn" onclick="insertBlock('$$\n', '\n$$')" title="Display math">∫dx</button>
+                    <button class="tbar-btn" onclick="insertBlock('\n$$\n\\begin{aligned}\n', '\n\\end{aligned}\n$$')"
+                        title="Aligned equations">≡</button>
+                    <div class="tbar-sep"></div>
+                    <button class="tbar-btn" onclick="insertTable()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <line x1="3" y1="9" x2="21" y2="9" />
+                            <line x1="3" y1="15" x2="21" y2="15" />
+                            <line x1="12" y1="3" x2="12" y2="21" />
+                        </svg>
+                    </button>
+                    <button class="tbar-btn" onclick="insertBlock('\n```python\n','\n```')" title="Code block">{
+                        }</button>
+                    <button class="tbar-btn" onclick="insertLine('> ')" title="Blockquote">❝</button>
+                    <div class="tbar-sep"></div>
+                    <button class="tbar-btn" onclick="insertSnippet('theorem')" title="Theorem block">Thm</button>
+                    <button class="tbar-btn" onclick="insertSnippet('proof')" title="Proof">Prf</button>
+                    <button class="tbar-btn" onclick="insertSnippet('figure')" title="Figure caption">Fig</button>
+                </div>
+
+                <textarea id="codeEditor"
+                    placeholder="# Your Article Title&#10;&#10;Start writing here. Markdown and LaTeX fully supported.&#10;&#10;## Introduction&#10;&#10;This is an inline equation: $E = mc^2$&#10;&#10;And here is a display equation:&#10;$$&#10;\nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}&#10;$$&#10;&#10;## Method&#10;&#10;Continue writing your article..."></textarea>
+            </div>
+
+            <!-- PREVIEW PANE -->
+            <div class="preview-pane">
+                <div class="pane-header">
+                    <div class="pane-dot dot-gold"></div>
+                    <span class="pane-title">Live Preview</span>
+                    <span class="spacer"></span>
+                    <button class="tbar-btn" onclick="toggleFullPreview()" style="font-size:10px;color:var(--dim);">⛶
+                        Full</button>
+                </div>
+                <div id="previewOutput">
+                    <div class="paper-wrap" id="paperWrap">
+                        <div class="paper-header" id="paperHeader">
+                            <div class="paper-category" id="pCat">Preprint</div>
+                            <div class="paper-title" id="pTitle">Untitled Article</div>
+                            <div class="paper-authors" id="pAuthors">Author</div>
+                            <div class="paper-date" id="pDate"></div>
+                        </div>
+                        <div class="paper-abstract" id="paperAbstractBlock" style="display:none;">
+                            <div class="paper-abstract-title">Abstract</div>
+                            <div id="pAbstract"></div>
+                        </div>
+                        <div class="paper-keywords" id="paperKeywords"></div>
+                        <div class="paper-body" id="paperBody"></div>
+                        <div class="paper-refs" id="paperRefs" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+     READ PAGE
+══════════════════════════════════ -->
+    <div class="page" id="readPage">
+        <nav class="topbar">
+            <div class="logo" onclick="showPage('feedPage')">
+                <div class="logo-dot"></div>
+                Axiom
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--dim);margin:0 8px;">/ read</span>
+            <span class="spacer"></span>
+            <button class="tbtn" onclick="showPage('feedPage')">← Back to Feed</button>
+            <button class="tbtn" id="readEditBtn" onclick="editCurrentArticle()">Edit Article</button>
+        </nav>
+        <div id="readContent"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+     MODALS
+══════════════════════════════════ -->
+
+    <!-- Publish modal -->
+    <div class="modal-overlay" id="publishModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Publish Article</span>
+                <button class="modal-close" onclick="closeModal('publishModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="publish-preview-box">
+                    <div class="pub-field">Title: <span id="pubTitle">—</span></div>
+                    <div class="pub-field">Authors: <span id="pubAuthors">—</span></div>
+                    <div class="pub-field">Category: <span id="pubCat">—</span></div>
+                </div>
+                <p style="font-size:13px;color:var(--mid);line-height:1.6;font-family:var(--serif);">
+                    This will publish your article to the community feed. Make sure your content is complete and
+                    reviewed.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="tbtn" onclick="closeModal('publishModal')">Cancel</button>
+                <button class="tbtn cta" onclick="publishArticle()">Publish Now →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Citation modal -->
+    <div class="modal-overlay" id="citeModal">
+        <div class="modal wide">
+            <div class="modal-header">
+                <span class="modal-title">Add Reference</span>
+                <button class="modal-close" onclick="closeModal('citeModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row-2">
+                    <div class="form-row">
+                        <div class="form-label">Citation Key</div>
+                        <input class="form-input" id="citeKey" placeholder="e.g. einstein1905">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-label">Year</div>
+                        <input class="form-input" id="citeYear" placeholder="2024">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-label">Authors</div>
+                    <input class="form-input" id="citeAuthors" placeholder="Doe, J. and Smith, A.">
+                </div>
+                <div class="form-row">
+                    <div class="form-label">Title</div>
+                    <input class="form-input" id="citeTitle" placeholder="Paper title">
+                </div>
+                <div class="form-row">
+                    <div class="form-label">Journal / Conference</div>
+                    <input class="form-input" id="citeJournal" placeholder="Nature, NeurIPS, arXiv…">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="tbtn" onclick="closeModal('citeModal')">Cancel</button>
+                <button class="tbtn cta" onclick="saveCitation()">Add Reference</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New article modal -->
+    <div class="modal-overlay" id="newArticleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">New Article</span>
+                <button class="modal-close" onclick="closeModal('newArticleModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-label">Article Title</div>
+                    <input class="form-input" id="newTitle" placeholder="Enter article title…">
+                </div>
+                <div class="form-row">
+                    <div class="form-label">Your Name(s)</div>
+                    <input class="form-input" id="newAuthors" placeholder="Author 1, Author 2">
+                </div>
+                <div class="form-row">
+                    <div class="form-label">Category</div>
+                    <input class="form-input" id="newCategory" placeholder="e.g. Quantum Physics">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="tbtn" onclick="closeModal('newArticleModal')">Cancel</button>
+                <button class="tbtn cta" onclick="createNewArticle()">Create & Open Editor →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastArea"></div>
+
+    <script>
+        // ═══════════════════════════════════════════════════
+        //  STATE
+        // ═══════════════════════════════════════════════════
+        let state = {
+            articles: [],       // published articles
+            current: null,      // current editing session
+            citations: [],      // citations for current article
+            readingId: null,    // article being read
+        };
+
+        const STORE_KEY = 'axiom_v2';
+
+        function saveState() {
+            localStorage.setItem(STORE_KEY, JSON.stringify({ articles: state.articles }));
+        }
+
+        function loadState() {
+            try {
+                const d = JSON.parse(localStorage.getItem(STORE_KEY));
+                if (d) {
+                    state.articles = d.articles || [];
+                }
+            } catch (e) { }
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  NAVIGATION
+        // ═══════════════════════════════════════════════════
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+            document.getElementById(id).classList.add('show');
+            if (id === 'feedPage') renderFeed();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  FEED
+        // ═══════════════════════════════════════════════════
+        function renderFeed() {
+            const grid = document.getElementById('articlesGrid');
+            const articles = state.articles;
+
+            document.getElementById('heroArticleCount').textContent = articles.length;
+            const authors = new Set(articles.map(a => a.authors));
+            document.getElementById('heroAuthorCount').textContent = authors.size;
+
+            if (!articles.length) {
+                grid.innerHTML = `
+      <div class="empty-feed">
+        <div class="empty-icon">◈</div>
+        <div class="empty-title">No articles yet</div>
+        <div class="empty-sub">Write and publish your first scientific article</div>
+      </div>`;
+                return;
+            }
+
+            grid.innerHTML = articles.slice().reverse().map((a, i) => `
+    <div class="article-card" onclick="readArticle('${a.id}')">
+      <div class="card-category">${escHtml(a.category || 'Preprint')}</div>
+      <div class="card-title">${escHtml(a.title || 'Untitled')}</div>
+      <div class="card-abstract">${escHtml(a.abstract || 'No abstract provided.')}</div>
+      <div class="card-meta">
+        <span class="card-author">${escHtml(a.authors || 'Unknown')}</span>
+        <div class="card-dot"></div>
+        <span>${formatDate(a.publishedAt)}</span>
+        <span class="card-badge">Published</span>
+      </div>
+      <div style="margin-top:12px;">
+        <span class="card-read-btn">Read article →</span>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function formatDate(ts) {
+            if (!ts) return '';
+            return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  NEW ARTICLE
+        // ═══════════════════════════════════════════════════
+        function openNewArticle() {
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newAuthors').value = '';
+            document.getElementById('newCategory').value = '';
+            openModal('newArticleModal');
+            setTimeout(() => document.getElementById('newTitle').focus(), 100);
+        }
+
+        function createNewArticle() {
+            const title = document.getElementById('newTitle').value.trim() || 'Untitled';
+            const authors = document.getElementById('newAuthors').value.trim() || 'Author';
+            const category = document.getElementById('newCategory').value.trim() || 'Preprint';
+
+            state.current = { id: null, title, authors, category, keywords: '', abstract: '', body: getStarterBody(title), citations: [] };
+            state.citations = [];
+
+            closeModal('newArticleModal');
+            openEditor();
+        }
+
+        function getStarterBody(title) {
+            return `# Introduction
+
+Write your introduction here. You can use **bold**, *italic*, and inline math like $E = mc^2$.
+
+# Background
+
+Provide background context. Use display equations for important results:
+
+$$
+\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}
+$$
+
+# Methodology
+
+Describe your methods clearly.
+
+## Subsection
+
+Use subsections to organize your content.
+
+# Results
+
+Present your results here.
+
+# Discussion
+
+Interpret your findings.
+
+# Conclusion
+
+Summarize the work.
+`;
+        }
+
+        function openEditor() {
+            const c = state.current;
+            document.getElementById('metaTitle').value = c.title;
+            document.getElementById('metaAuthors').value = c.authors;
+            document.getElementById('metaCategory').value = c.category;
+            document.getElementById('metaKeywords').value = c.keywords || '';
+            document.getElementById('metaAbstract').value = c.abstract || '';
+            document.getElementById('codeEditor').value = c.body || '';
+
+            state.citations = c.citations || [];
+            renderCitations();
+            syncMeta();
+            render();
+            updateStats();
+            showPage('editorPage');
+            document.getElementById('codeEditor').focus();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  EDITOR META
+        // ═══════════════════════════════════════════════════
+        function syncMeta() {
+            if (!state.current) return;
+            const title = document.getElementById('metaTitle').value;
+            const authors = document.getElementById('metaAuthors').value;
+            const category = document.getElementById('metaCategory').value;
+            const keywords = document.getElementById('metaKeywords').value;
+            const abstract = document.getElementById('metaAbstract').value;
+
+            state.current.title = title;
+            state.current.authors = authors;
+            state.current.category = category;
+            state.current.keywords = keywords;
+            state.current.abstract = abstract;
+
+            document.getElementById('docTitleBar').textContent = title || 'Untitled';
+            document.getElementById('pTitle').textContent = title || 'Untitled Article';
+            document.getElementById('pAuthors').textContent = authors || 'Author';
+            document.getElementById('pCat').textContent = category || 'Preprint';
+            document.getElementById('pDate').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            if (abstract) {
+                document.getElementById('pAbstract').textContent = abstract;
+                document.getElementById('paperAbstractBlock').style.display = 'block';
+            } else {
+                document.getElementById('paperAbstractBlock').style.display = 'none';
+            }
+
+            if (keywords) {
+                document.getElementById('paperKeywords').innerHTML = keywords.split(',').map(k =>
+                    `<span class="keyword-chip">${escHtml(k.trim())}</span>`
+                ).join('');
+            } else {
+                document.getElementById('paperKeywords').innerHTML = '';
+            }
+
+            render();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  RENDER ENGINE
+        // ═══════════════════════════════════════════════════
+        marked.setOptions({ breaks: true, gfm: true });
+        let renderTimer;
+
+        document.getElementById('codeEditor').addEventListener('input', () => {
+            clearTimeout(renderTimer);
+            renderTimer = setTimeout(() => { render(); updateStats(); updateSectionNav(); }, 80);
+        });
+
+        function renderMath(html) {
+            // Display math $$...$$
+            html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
+                try {
+                    return `<div class="math-display">${katex.renderToString(math.trim(), { displayMode: true, throwOnError: false })}</div>`;
+                } catch { return `<pre>${math}</pre>`; }
+            });
+            // Inline math $...$
+            html = html.replace(/\$([^\$\n]+?)\$/g, (_, math) => {
+                try {
+                    return `<span class="math-inline">${katex.renderToString(math, { throwOnError: false })}</span>`;
+                } catch { return `$${math}$`; }
+            });
+            return html;
+        }
+
+        function render() {
+            const src = document.getElementById('codeEditor').value;
+            if (!src.trim()) { document.getElementById('paperBody').innerHTML = ''; return; }
+
+            // Protect math from marked
+            let text = src;
+            const blocks = [], inlines = [];
+            text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => { blocks.push(m); return `MBLOCK${blocks.length - 1}END`; });
+            text = text.replace(/\$([^\$\n]+?)\$/g, (_, m) => { inlines.push(m); return `MINL${inlines.length - 1}END`; });
+
+            let html = marked.parse(text);
+
+            // Restore math
+            html = html.replace(/MBLOCK(\d+)END/g, (_, i) => {
+                try { return `<div class="math-display">${katex.renderToString(blocks[i].trim(), { displayMode: true, throwOnError: false })}</div>`; }
+                catch { return `<code>${blocks[i]}</code>`; }
+            });
+            html = html.replace(/MINL(\d+)END/g, (_, i) => {
+                try { return `<span class="math-inline">${katex.renderToString(inlines[i], { throwOnError: false })}</span>`; }
+                catch { return `<code>${inlines[i]}</code>`; }
+            });
+
+            document.getElementById('paperBody').innerHTML = html;
+            document.getElementById('paperBody').querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+
+            // Render citations
+            renderRefSection();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  STATS
+        // ═══════════════════════════════════════════════════
+        function updateStats() {
+            const text = document.getElementById('codeEditor').value;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const equations = (text.match(/\$\$[\s\S]*?\$\$/g) || []).length + (text.match(/\$[^\$\n]+?\$/g) || []).length;
+            const sections = (text.match(/^#{1,3} .+/gm) || []).length;
+            document.getElementById('statW').textContent = words.toLocaleString();
+            document.getElementById('statC').textContent = text.length.toLocaleString();
+            document.getElementById('statE').textContent = equations;
+            document.getElementById('statS').textContent = sections;
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  SECTION NAVIGATOR
+        // ═══════════════════════════════════════════════════
+        function updateSectionNav() {
+            const text = document.getElementById('codeEditor').value;
+            const lines = text.split('\n');
+            const nav = document.getElementById('sectionList');
+            const items = [];
+
+            lines.forEach((line, idx) => {
+                const m = line.match(/^(#{1,3})\s+(.+)/);
+                if (m) items.push({ level: m[1].length, text: m[2], line: idx });
+            });
+
+            nav.innerHTML = items.map(it => `
+    <div class="section-item section-h${it.level}" onclick="jumpToLine(${it.line})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="${4 + (it.level - 1) * 3}" y1="12" x2="20" y2="12"/>
+      </svg>
+      ${escHtml(it.text)}
+    </div>
+  `).join('');
+        }
+
+        function jumpToLine(lineIdx) {
+            const ed = document.getElementById('codeEditor');
+            const lines = ed.value.split('\n');
+            let pos = 0;
+            for (let i = 0; i < lineIdx; i++) pos += lines[i].length + 1;
+            ed.focus();
+            ed.setSelectionRange(pos, pos);
+            const lineHeight = 24;
+            ed.scrollTop = lineIdx * lineHeight - 100;
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  CITATIONS
+        // ═══════════════════════════════════════════════════
+        function openCiteModal() {
+            ['citeKey', 'citeYear', 'citeAuthors', 'citeTitle', 'citeJournal'].forEach(id => document.getElementById(id).value = '');
+            openModal('citeModal');
+            setTimeout(() => document.getElementById('citeKey').focus(), 100);
+        }
+
+        function saveCitation() {
+            const cite = {
+                key: document.getElementById('citeKey').value.trim(),
+                year: document.getElementById('citeYear').value.trim(),
+                authors: document.getElementById('citeAuthors').value.trim(),
+                title: document.getElementById('citeTitle').value.trim(),
+                journal: document.getElementById('citeJournal').value.trim(),
+            };
+            if (!cite.key) { toast('Enter a citation key', 'info'); return; }
+            state.citations.push(cite);
+            renderCitations();
+            renderRefSection();
+            closeModal('citeModal');
+            toast(`Citation [${cite.key}] added`, 'ok');
+        }
+
+        function renderCitations() {
+            const list = document.getElementById('citeList');
+            list.innerHTML = state.citations.map((c, i) => `
+    <div class="cite-item" onclick="insertCiteRef('${escHtml(c.key)}')" title="${escHtml(c.title)}">
+      <span class="cite-key">[${escHtml(c.key)}]</span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(c.authors || c.title || '')}</span>
+      <span class="cite-insert">↵ insert</span>
+    </div>
+  `).join('') || '<div style="padding:8px;font-family:var(--mono);font-size:10px;color:var(--dim);">No references yet</div>';
+        }
+
+        function insertCiteRef(key) {
+            insertTextAt(`[@${key}]`);
+            toast(`Inserted [@${key}]`, 'ok');
+        }
+
+        function renderRefSection() {
+            const refs = document.getElementById('paperRefs');
+            if (!state.citations.length) { refs.style.display = 'none'; return; }
+            refs.style.display = 'block';
+            refs.innerHTML = `
+    <div class="paper-refs-title">References</div>
+    ${state.citations.map((c, i) => `
+      <div class="ref-item">
+        <span class="ref-num">[${i + 1}]</span>
+        <span>${escHtml(c.authors)} (${escHtml(c.year)}). <em>${escHtml(c.title)}</em>. ${escHtml(c.journal)}.</span>
+      </div>
+    `).join('')}
+  `;
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  TOOLBAR HELPERS
+        // ═══════════════════════════════════════════════════
+        function wrap(before, after) {
+            const ed = document.getElementById('codeEditor');
+            const s = ed.selectionStart, e = ed.selectionEnd;
+            const sel = ed.value.substring(s, e) || 'text';
+            const rep = before + sel + after;
+            ed.value = ed.value.substring(0, s) + rep + ed.value.substring(e);
+            ed.setSelectionRange(s + before.length, s + before.length + sel.length);
+            ed.focus(); render(); updateStats();
+        }
+
+        function insertLine(prefix) {
+            const ed = document.getElementById('codeEditor');
+            const s = ed.selectionStart;
+            const val = ed.value;
+            const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+            ed.value = val.substring(0, lineStart) + prefix + val.substring(lineStart);
+            const newPos = lineStart + prefix.length;
+            ed.setSelectionRange(newPos, newPos);
+            ed.focus(); render();
+        }
+
+        function insertInline(before, after) {
+            const ed = document.getElementById('codeEditor');
+            const s = ed.selectionStart, e = ed.selectionEnd;
+            const sel = ed.value.substring(s, e) || 'x';
+            const rep = before + sel + after;
+            ed.value = ed.value.substring(0, s) + rep + ed.value.substring(e);
+            ed.setSelectionRange(s + before.length, s + before.length + sel.length);
+            ed.focus(); render();
+        }
+
+        function insertBlock(before, after) {
+            const ed = document.getElementById('codeEditor');
+            const s = ed.selectionStart;
+            const val = ed.value;
+            const snippet = before + 'expression' + after;
+            ed.value = val.substring(0, s) + snippet + val.substring(s);
+            const contentStart = s + before.length;
+            ed.setSelectionRange(contentStart, contentStart + 'expression'.length);
+            ed.focus(); render();
+        }
+
+        function insertTextAt(text) {
+            const ed = document.getElementById('codeEditor');
+            const s = ed.selectionStart;
+            ed.value = ed.value.substring(0, s) + text + ed.value.substring(s);
+            ed.setSelectionRange(s + text.length, s + text.length);
+            ed.focus(); render();
+        }
+
+        function insertTable() {
+            const tbl = `\n| Column 1 | Column 2 | Column 3 |\n|----------|----------|----------|\n| Cell     | Cell     | Cell     |\n`;
+            insertTextAt(tbl);
+        }
+
+        const snippets = {
+            theorem: `\n> **Theorem.** *Statement of the theorem.*\n>\n> *Proof.* Proof here. $\\square$\n`,
+            proof: `\n*Proof.* \n\nProof body here. $\\square$\n`,
+            figure: `\n*Figure 1: Caption describing the figure.*\n`,
+        };
+
+        function insertSnippet(name) {
+            if (snippets[name]) insertTextAt(snippets[name]);
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  KEYBOARD SHORTCUTS
+        // ═══════════════════════════════════════════════════
+        document.addEventListener('keydown', e => {
+            const ctrl = e.ctrlKey || e.metaKey;
+            if (ctrl && e.key === 's') { e.preventDefault(); saveLocally(); }
+            if (ctrl && e.key === 'b') { e.preventDefault(); if (document.getElementById('editorPage').classList.contains('show')) wrap('**', '**'); }
+            if (ctrl && e.key === 'i') { e.preventDefault(); if (document.getElementById('editorPage').classList.contains('show')) wrap('*', '*'); }
+        });
+
+        document.getElementById('codeEditor').addEventListener('keydown', e => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = document.getElementById('codeEditor').selectionStart;
+                document.getElementById('codeEditor').value = document.getElementById('codeEditor').value.substring(0, s) + '  ' + document.getElementById('codeEditor').value.substring(s);
+                document.getElementById('codeEditor').setSelectionRange(s + 2, s + 2);
+            }
+        });
+
+        // ═══════════════════════════════════════════════════
+        //  SAVE / EXPORT
+        // ═══════════════════════════════════════════════════
+        function saveLocally() {
+            if (!state.current) return;
+            state.current.body = document.getElementById('codeEditor').value;
+            state.current.citations = state.citations;
+            toast('Saved locally', 'ok');
+        }
+
+        function exportMarkdown() {
+            if (!state.current) return;
+            const md = `---\ntitle: ${state.current.title}\nauthors: ${state.current.authors}\ncategory: ${state.current.category}\ndate: ${new Date().toISOString().split('T')[0]}\n---\n\n${document.getElementById('codeEditor').value}`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+            a.download = (state.current.title || 'article').replace(/\s+/g, '-').toLowerCase() + '.md';
+            a.click();
+            toast('Exported as Markdown', 'ok');
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  PUBLISH
+        // ═══════════════════════════════════════════════════
+        function openPublishModal() {
+            if (!state.current) return;
+            saveLocally();
+            document.getElementById('pubTitle').textContent = state.current.title || '—';
+            document.getElementById('pubAuthors').textContent = state.current.authors || '—';
+            document.getElementById('pubCat').textContent = state.current.category || '—';
+            openModal('publishModal');
+        }
+
+        function publishArticle() {
+            const c = state.current;
+            if (!c) return;
+
+            // If this article is already published, update it
+            const existing = state.articles.findIndex(a => a.id === c.id);
+            const article = {
+                id: c.id || ('art_' + Date.now()),
+                title: c.title,
+                authors: c.authors,
+                category: c.category,
+                keywords: c.keywords,
+                abstract: c.abstract,
+                body: document.getElementById('codeEditor').value,
+                citations: state.citations,
+                publishedAt: existing >= 0 ? state.articles[existing].publishedAt : Date.now(),
+                updatedAt: Date.now(),
+            };
+
+            if (existing >= 0) {
+                state.articles[existing] = article;
+            } else {
+                state.articles.push(article);
+                c.id = article.id;
+            }
+
+            saveState();
+            closeModal('publishModal');
+            toast('Article published!', 'ok');
+            setTimeout(() => showPage('feedPage'), 800);
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  READ
+        // ═══════════════════════════════════════════════════
+        function readArticle(id) {
+            const article = state.articles.find(a => a.id === id);
+            if (!article) return;
+            state.readingId = id;
+
+            const container = document.getElementById('readContent');
+
+            // Build paper HTML for reading
+            let bodyHtml = '';
+            if (article.body) {
+                let text = article.body;
+                const blocks = [], inlines = [];
+                text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => { blocks.push(m); return `MBLOCK${blocks.length - 1}END`; });
+                text = text.replace(/\$([^\$\n]+?)\$/g, (_, m) => { inlines.push(m); return `MINL${inlines.length - 1}END`; });
+                bodyHtml = marked.parse(text);
+                bodyHtml = bodyHtml.replace(/MBLOCK(\d+)END/g, (_, i) => {
+                    try { return `<div class="math-display">${katex.renderToString(blocks[i].trim(), { displayMode: true, throwOnError: false })}</div>`; }
+                    catch { return `<code>${blocks[i]}</code>`; }
+                });
+                bodyHtml = bodyHtml.replace(/MINL(\d+)END/g, (_, i) => {
+                    try { return `<span class="math-inline">${katex.renderToString(inlines[i], { throwOnError: false })}</span>`; }
+                    catch { return `<code>${inlines[i]}</code>`; }
+                });
+            }
+
+            let keywordsHtml = '';
+            if (article.keywords) {
+                keywordsHtml = `<div class="paper-keywords">${article.keywords.split(',').map(k => `<span class="keyword-chip">${escHtml(k.trim())}</span>`).join('')}</div>`;
+            }
+
+            let abstractHtml = '';
+            if (article.abstract) {
+                abstractHtml = `<div class="paper-abstract"><div class="paper-abstract-title">Abstract</div><p>${escHtml(article.abstract)}</p></div>`;
+            }
+
+            let refsHtml = '';
+            if (article.citations && article.citations.length) {
+                refsHtml = `<div class="paper-refs">
+      <div class="paper-refs-title">References</div>
+      ${article.citations.map((c, i) => `
+        <div class="ref-item">
+          <span class="ref-num">[${i + 1}]</span>
+          <span>${escHtml(c.authors)} (${escHtml(c.year)}). <em>${escHtml(c.title)}</em>. ${escHtml(c.journal)}.</span>
+        </div>
+      `).join('')}
+    </div>`;
+            }
+
+            container.innerHTML = `
+    <div class="paper-wrap">
+      <div class="paper-header">
+        <div class="paper-category">${escHtml(article.category || 'Preprint')}</div>
+        <div class="paper-title">${escHtml(article.title || 'Untitled')}</div>
+        <div class="paper-authors">${escHtml(article.authors || 'Author')}</div>
+        <div class="paper-date">Published ${formatDate(article.publishedAt)}</div>
+      </div>
+      ${abstractHtml}
+      ${keywordsHtml}
+      <div class="paper-body">${bodyHtml}</div>
+      ${refsHtml}
+    </div>
+  `;
+
+            container.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+            showPage('readPage');
+            document.getElementById('readPage').scrollTop = 0;
+        }
+
+        function editCurrentArticle() {
+            const article = state.articles.find(a => a.id === state.readingId);
+            if (!article) return;
+            state.current = { ...article };
+            state.citations = article.citations || [];
+            openEditor();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  FULL PREVIEW TOGGLE
+        // ═══════════════════════════════════════════════════
+        function toggleFullPreview() {
+            const layout = document.getElementById('editorLayout');
+            const isFullPreview = layout.style.gridTemplateColumns === '0 0 1fr';
+            layout.style.gridTemplateColumns = isFullPreview ? '220px 1fr 1fr' : '0 0 1fr';
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  MODAL HELPERS
+        // ═══════════════════════════════════════════════════
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+        });
+
+        // ═══════════════════════════════════════════════════
+        //  TOAST
+        // ═══════════════════════════════════════════════════
+        function toast(msg, type = 'info') {
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            document.getElementById('toastArea').appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  DEMO ARTICLES (seeded if empty)
+        // ═══════════════════════════════════════════════════
+        function seedDemo() {
+            if (state.articles.length) return;
+
+            const demos = [
+                {
+                    id: 'demo_1',
+                    title: 'On the Geometry of Attention Mechanisms in Transformer Networks',
+                    authors: 'Chen, L. and Yamamoto, K.',
+                    category: 'Machine Learning',
+                    keywords: 'transformers, attention, geometry, neural networks',
+                    abstract: 'We present a geometric interpretation of multi-head self-attention, demonstrating that attention heads parameterize orthogonal subspaces in the embedding manifold. Our analysis yields tighter bounds on representational capacity.',
+                    publishedAt: Date.now() - 86400000 * 3,
+                    citations: [
+                        { key: 'vaswani2017', year: '2017', authors: 'Vaswani, A. et al.', title: 'Attention Is All You Need', journal: 'NeurIPS' },
+                        { key: 'devlin2019', year: '2019', authors: 'Devlin, J. et al.', title: 'BERT: Pre-training of Deep Bidirectional Transformers', journal: 'NAACL' },
+                    ],
+                    body: `# Introduction
+
+The Transformer architecture [@vaswani2017] has become the dominant paradigm for sequence modelling. Despite its empirical success, a rigorous geometric understanding of the attention mechanism remains elusive.
+
+In this work, we interpret multi-head attention as a collection of projections onto orthogonal subspaces of the embedding space $\\mathbb{R}^d$.
+
+# Background
+
+Let $X \\in \\mathbb{R}^{n \\times d}$ denote the input sequence of $n$ tokens with embedding dimension $d$. The standard self-attention computes:
+
+$$
+\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right) V
+$$
+
+where $Q = XW_Q$, $K = XW_K$, $V = XW_V$ are linear projections.
+
+## Geometric View
+
+Each head $h$ defines a subspace $\\mathcal{S}_h \\subset \\mathbb{R}^d$ via the projection matrices $W_Q^h, W_K^h$.
+
+**Theorem 1.** *Under mild regularity conditions, the subspaces $\\{\\mathcal{S}_h\\}_{h=1}^H$ are approximately orthogonal.*
+
+# Method
+
+We analyze the Gram matrix of the projection operators:
+
+$$
+G_{ij} = \\langle P_i, P_j \\rangle_F = \\text{tr}(P_i^\\top P_j)
+$$
+
+where $P_h = W_Q^h (W_Q^h)^\\top$ is the orthogonal projector onto $\\mathcal{S}_h$.
+
+# Results
+
+Our empirical evaluation on BERT [@devlin2019] confirms near-orthogonality with:
+
+$$
+\\mathbb{E}[|G_{ij}|] \\leq \\frac{C}{\\sqrt{d}} \\quad \\text{for } i \\neq j
+$$
+
+# Conclusion
+
+This geometric framework provides new tools for understanding and improving attention-based models.
+`
+                },
+                {
+                    id: 'demo_2',
+                    title: 'Entropy Bounds for Quantum Error Correction Codes',
+                    authors: 'Okonkwo, A.',
+                    category: 'Quantum Computing',
+                    keywords: 'quantum error correction, entropy, information theory',
+                    abstract: 'We derive sharp entropy bounds for stabilizer codes under depolarizing noise, improving upon the quantum Hamming bound by a factor of $\\log n$.',
+                    publishedAt: Date.now() - 86400000,
+                    citations: [
+                        { key: 'shor1995', year: '1995', authors: 'Shor, P.', title: 'Scheme for reducing decoherence in quantum computer memory', journal: 'PRA' },
+                    ],
+                    body: `# Introduction
+
+Quantum error correction is fundamental to fault-tolerant quantum computation [@shor1995]. We study the entropy of logical operators in stabilizer codes.
+
+# The Stabilizer Formalism
+
+A stabilizer code $\\mathcal{C}$ on $n$ qubits is defined by an abelian subgroup $\\mathcal{S} \\subset \\mathcal{P}_n$ of the Pauli group. The code space is:
+
+$$
+\\mathcal{C} = \\{ |\\psi\\rangle \\in (\\mathbb{C}^2)^{\\otimes n} : S|\\psi\\rangle = |\\psi\\rangle,\\, \\forall S \\in \\mathcal{S} \\}
+$$
+
+# Main Result
+
+**Theorem.** *For any $[[n, k, d]]$ stabilizer code under depolarizing noise $p$:*
+
+$$
+S(\\rho_L) \\leq k \\log 2 - \\frac{n}{2} H\\left(\\frac{1+\\sqrt{1-4p(1-p)}}{2}\\right)
+$$
+
+*where $H$ is the binary entropy function and $\\rho_L$ is the logical qubit state.*
+
+# Proof
+
+The proof follows from the quantum data processing inequality combined with:
+
+$$
+H(\\mathcal{E}^{\\otimes n}(\\rho)) \\geq \\sum_{i=1}^n H(\\mathcal{E}(\\rho_i))
+$$
+
+# Conclusion
+
+These bounds are tight for the repetition code and improve known bounds for surface codes.
+`
+                }
+            ];
+
+            state.articles = demos;
+            saveState();
+        }
+
+        // ═══════════════════════════════════════════════════
+        //  INIT
+        // ═══════════════════════════════════════════════════
+        loadState();
+        seedDemo();
+        renderFeed();
+    </script>
+</body>
+
+</html>
